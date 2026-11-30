@@ -112,6 +112,31 @@ total_days   = len(daily_rows)
 
 print(f"\n累計: {('+' if total_pf>=0 else '')}{total_pf:,}円  ROI{total_roi:+.1%}  {plus_days}/{total_days}日プラス")
 
+# ── 年間の損失上限（自分で決めた上限。変えるときはここだけ） ─────────
+ANNUAL_LOSS_LIMIT = 450000
+loss_now   = max(0, -total_pf)
+loss_left  = ANNUAL_LOSS_LIMIT - loss_now
+loss_pct   = min(100.0, loss_now / ANNUAL_LOSS_LIMIT * 100)
+if loss_left <= 0:
+    budget_col, budget_msg = '#dc2626', f'上限を {-loss_left:,}円 超過'
+elif loss_pct >= 85:
+    budget_col, budget_msg = '#dc2626', f'あと {loss_left:,}円'
+elif loss_pct >= 70:
+    budget_col, budget_msg = '#d97706', f'あと {loss_left:,}円'
+else:
+    budget_col, budget_msg = '#16a34a', f'あと {loss_left:,}円'
+budget_html = (
+    '<div class="chart-wrap" style="padding:14px 18px">'
+    f'<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px">'
+    f'<div style="font-weight:800">年間損失の上限 {ANNUAL_LOSS_LIMIT:,}円まで</div>'
+    f'<div style="font-size:1.4em;font-weight:800;color:{budget_col}">{budget_msg}</div></div>'
+    '<div style="background:#e2e8f0;border-radius:999px;height:12px;margin:10px 0 6px;overflow:hidden">'
+    f'<div style="width:{loss_pct:.1f}%;height:100%;background:{budget_col}"></div></div>'
+    f'<div style="color:#64748b;font-size:0.85em">今年の損失 {loss_now:,}円（{loss_pct:.0f}%）／ 返還金額を含む実質の損益</div>'
+    '</div>'
+)
+print(f"年間損失上限 {ANNUAL_LOSS_LIMIT:,}円: 損失 {loss_now:,}円 / 残り {loss_left:,}円 ({loss_pct:.0f}%)")
+
 # ── 月別集計 ───────────────────────────────────────────────────
 from collections import OrderedDict
 monthly = OrderedDict()
@@ -266,6 +291,7 @@ tr:hover{{background:#f1f5f9}}
   <div class="card"><div class="lbl">総回収</div><div class="val">{total_ret:,}円</div></div>
   <div class="card"><div class="lbl">プラス日数</div><div class="val">{plus_days}/{total_days}日</div></div>
 </div>
+{budget_html}
 
 <h3>グラフ（式別を選んで絞り込み）</h3>
 <div class="filter-bar">
@@ -421,9 +447,12 @@ recompute();
 </body></html>'''
 
 out = r'G:\マイドライブ\競馬AI\actual_bet_roi.html'
-with open(out, 'w', encoding='utf-8') as f:
-    f.write(html)
-print(f"\n出力: {out}")
+try:   # Googleドライブ(G:)が未接続でも、公開用のdocs出力は止めない
+    with open(out, 'w', encoding='utf-8') as f:
+        f.write(html)
+    print(f"\n出力: {out}")
+except OSError as e:
+    print(f"\n[WARN] G:への出力をスキップ（Googleドライブ未接続）: {e}")
 
 # GitHub Pages公開用（コミット・プッシュして https://keiba-dragon.github.io/horse_racing_ai/actual_bet_roi.html に反映する）
 docs_out = os.path.join(base_dir, 'docs', 'actual_bet_roi.html')
