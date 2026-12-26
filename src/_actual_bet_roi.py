@@ -258,6 +258,7 @@ tr:hover{{background:#f1f5f9}}
   table{{font-size:0.78em}}
 }}
 </style></head><body>
+<div class="to-portal" style="text-align:left"><a href="https://keiba-dragon.github.io/horse_racing_ai_v2/portal.html" style="display:inline-block;margin:8px;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:#1a1a2e;color:#fff;font:700 14px/1.5 sans-serif;text-decoration:none">← ポータル</a></div>
 <h2>実際の馬券ROI <span class="updated">（最終更新: {last_date}）</span></h2>
 <div class="summary">
   <div class="card"><div class="lbl">累計損益</div><div class="val" style="color:{col_total}">{("+" if total_pf>=0 else "")}{total_pf:,}円</div></div>
